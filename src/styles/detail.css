@@ -1,4 +1,4 @@
-/* 作品詳細。上は作品の色、本文は白、流れの図と「次の作品」でまた色が入る */
+/* 作品詳細。上は作品の色、本文は白、流れの図と「Next Product」でまた色が入る */
 html { background: var(--bg); }
 body { overflow-wrap: anywhere; word-break: auto-phrase; }
 .wrap { width: min(1120px, 100% - 96px); margin-inline: auto; }
@@ -64,6 +64,11 @@ h1 span { display: inline-block; }
 .uses dt { font-weight: 700; }
 .uses dd { margin: 0; }
 
+/* 本人のひとこと */
+.comment { background: color-mix(in srgb, var(--bg) 7%, #fff); padding: 72px 0; }
+.comment .wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px 48px; }
+.comment p { max-width: 40em; }
+
 /* 仕組みの図。色の付いた箱が中心、囲いは場所、線は渡すもの */
 .system { padding: 120px 0; --tint: color-mix(in srgb, var(--bg) 7%, #fff); }
 .body .say { font-weight: 900; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.6; margin: 8px 0 40px; }
@@ -98,7 +103,7 @@ h1 span { display: inline-block; }
 .next:hover i { transform: translateX(8px); }
 .next:focus-visible { outline-offset: -8px; }
 
-/* 流れの図は左から順につながり、次の作品は下から入る。動きを減らす設定では、はじめから出ている */
+/* 流れの図は左から順につながり、Next Productは下から入る。動きを減らす設定では、はじめから出ている */
 .move .flow li { transition: opacity 0.4s calc(var(--i) * 0.28s); }
 .move .flow li::after { transition: transform 0.28s linear calc(var(--i) * 0.28s + 0.1s); }
 .move .flow:not(.seen) li { opacity: 0; }
@@ -114,7 +119,7 @@ h1 span { display: inline-block; }
 @media (max-width: 1023px) {
   .system .pc { display: none; }
   .system .sp { display: block; max-width: 440px; margin-inline: auto; }
-  .sec { grid-template-columns: minmax(0, 1fr); }
+  .sec, .comment .wrap { grid-template-columns: minmax(0, 1fr); }
   .flow { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
   .flow li { padding: 0 0 32px 40px; }
   .flow li:last-child { padding-bottom: 0; }
@@ -144,5 +149,6 @@ h1 span { display: inline-block; }
   .uses { padding: 40px 0 72px; }
   .system { padding: 72px 0; }
   .uses div { grid-template-columns: minmax(0, 1fr); }
+  .comment { padding: 48px 0; }
   .next { padding: 64px 0; }
 }

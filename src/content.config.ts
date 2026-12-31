@@ -30,6 +30,8 @@ export const collections = {
       /** 工程の流れ。仕組みの図と内容が重なる作品には書かない */
       flow: z.array(z.object({ name: z.string(), text: z.string() })).optional(),
       tech: z.array(z.object({ name: z.string(), use: z.string() })),
+      /** 本人のひとこと。書かなければ欄ごと出ない */
+      comment: z.string().optional(),
     }),
   }),
 };

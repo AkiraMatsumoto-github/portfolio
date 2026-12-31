@@ -121,11 +121,20 @@ const tall = !!shot && shot.height > shot.width;
           {data.tech.map((t) => <div><dt>{t.name}</dt><dd>{t.use}</dd></div>)}
         </dl>
       </section>
+
+      {data.comment && (
+        <section class="comment">
+          <div class="wrap">
+            <h2>ひとこと</h2>
+            <p>{data.comment}</p>
+          </div>
+        </section>
+      )}
     </main>
 
     <a class="next" href={detailUrl(next.slug)} style={`--bg:${next.bg}`}>
       <span class="wrap" data-reveal>
-        <span class="label">次の作品</span>
+        <span class="label" lang="en">Next Product</span>
         <span class="lead">{phrases(next.lead).map((t) => <span>{t}</span>)}</span>
         <span class="name"><img src={icon(next.file)} alt="" width="56" height="56" />{next.name}<i aria-hidden="true">→</i></span>
       </span>
