@@ -32,14 +32,16 @@ function center(el: HTMLElement) {
   return { x, y };
 }
 
-const motionOk = '(min-height: 560px) and (prefers-reduced-motion: no-preference)';
+const motionOk = '(min-height: 500px) and (prefers-reduced-motion: no-preference)';
 const mm = gsap.matchMedia();
 
 mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) and ${motionOk}` }, (ctx) => {
   const mob = !!ctx.conditions?.mob;
   root.classList.add('motion');
   const W = () => stage.clientWidth;
-  const H = () => stage.clientHeight;
+  // スマホはアドレスバーの出入りで高さが変わる。中身は低いほう（H）に合わせて置き、画面の外へ出す距離は高いほう（FAR）で測る
+  const H = () => hero.clientHeight;
+  const FAR = () => overview.offsetHeight;
 
   // ---------- 冒頭（自動で進む） ----------
   const row = (top: boolean) => H() * (mob ? (top ? 0.14 : 0.83) : top ? 0.135 : 0.835);
@@ -111,7 +113,7 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   // 中身は前の作品を手前に置く。棚へ向かう画面が、次の作品の絵に隠れない
   works.forEach((w, i) => {
     gsap.set($('.bg', w), { zIndex: 1 + i, yPercent: 100 });
-    gsap.set($('.content', w), { zIndex: 40 - i, y: () => H() });
+    gsap.set($('.content', w), { zIndex: 40 - i, y: () => FAR() });
   });
 
   const tl = gsap.timeline({
@@ -146,7 +148,7 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   const heroScale = mob ? 0.68 : 1;
   // 冒頭の8つが、名前の付いた一覧に並び、そのあと棚へ入る
   const spots = $$('.spot', overview);
-  tl.fromTo(overview, { y: () => H() }, { y: 0, duration: 0.5, ease: 'power2.inOut' }, LIST.in);
+  tl.fromTo(overview, { y: () => FAR() }, { y: 0, duration: 0.5, ease: 'power2.inOut' }, LIST.in);
   slots.forEach((slot, i) => {
     const fly = $('.fly', slot);
     tl.fromTo(
@@ -174,7 +176,7 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   enter(works[0], HERO - 0.5, 0.5);
 
   // 待っているあいだの小さな揺れ。見えている作品だけ動かす
-  const pos = (p: number) => () => track.offsetTop + p * (track.offsetHeight - H()) / total;
+  const pos = (p: number) => () => track.offsetTop + p * (track.offsetHeight - FAR()) / total;
   const idle = (from: number, to: number, tweens: gsap.core.Tween[]) => {
     tweens.forEach((t) => t.pause());
     ScrollTrigger.create({ start: pos(from), end: pos(to), onToggle: (s) => tweens.forEach((t) => {
@@ -471,7 +473,7 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
     const y = () => center(spot).y - center(slot).y;
     if (own) {
       tl.to(fly, { x, y, scale: () => spot.offsetWidth / 88, duration: 0.2, ease: 'power2.inOut' }, at);
-      tl.to(fly, { y: () => y() - H(), duration: 0.3, ease: 'power2.inOut' }, up);
+      tl.to(fly, { y: () => y() - FAR(), duration: 0.3, ease: 'power2.inOut' }, up);
     } else {
       // 先頭のShiftが動き出すまでは、その真後ろに隠しておく
       tl.fromTo(spot, { x: () => -x(), y: () => -y(), scale: () => (slotScale * 88) / spot.offsetWidth }, { x: 0, y: 0, scale: 1, duration: 0.2, ease: 'power2.inOut', immediateRender: true }, at);
@@ -481,8 +483,8 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
     tl.fromTo([$('a', li), $('time', li)], { opacity: 0 }, { opacity: 1, duration: 0.05 }, at + 0.19);
   });
   // 終わりのグレーの面が下から入り、年表を上へ押し出す
-  tl.to([$('.title', last), $('.year', last)], { y: () => -H(), duration: 0.3, ease: 'power2.inOut' }, up);
-  tl.fromTo($('.end', last), { y: () => H() }, { y: 0, duration: 0.3, ease: 'power2.inOut' }, up);
+  tl.to([$('.title', last), $('.year', last)], { y: () => -FAR(), duration: 0.3, ease: 'power2.inOut' }, up);
+  tl.fromTo($('.end', last), { y: () => FAR() }, { y: 0, duration: 0.3, ease: 'power2.inOut' }, up);
 
   // ---------- 操作 ----------
   const to = (p: number) => window.scrollTo({ top: pos(p)(), behavior: 'smooth' });

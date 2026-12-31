@@ -4,14 +4,17 @@ interface Props {
   description: string;
   /** public/og にある画像の名前。scripts/og.py で作る */
   image: string;
+  /** 検索に出さないページ（404）だけ付ける */
+  hidden?: boolean;
 }
-const { title, description, image } = Astro.props;
+const { title, description, image, hidden } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
 const src = new URL(`/og/${image}.jpg`, Astro.site);
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
-<meta name="robots" content="noindex" />
+{hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta property="og:type" content="website" />
@@ -19,7 +22,7 @@ const src = new URL(`/og/${image}.jpg`, Astro.site);
 <meta property="og:site_name" content="Akira Matsumoto Portfolio 2026" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+<meta property="og:url" content={url} />
 <meta property="og:image" content={src} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />

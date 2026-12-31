@@ -20,6 +20,11 @@ a, button { color: inherit; font: inherit; }
 .shots figcaption { position: absolute; inset: auto 0 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3cqw 5cqw; background: var(--f); color: #fff; line-height: 1.25; }
 .shots b { font-weight: 900; font-size: max(17px, 10.5cqw); }
 .shots span { font-weight: 700; font-size: max(12px, 5.4cqw); }
+@container (max-width: 168px) {
+  .shots figcaption { gap: 4px; white-space: nowrap; }
+  .shots b { font-size: 14px; }
+  .shots span { font-size: 11px; }
+}
 
 /* トップの画面が、そのまま詳細の画面へ広がる。対応していないブラウザでは、普通に切り替わる */
 @media (prefers-reduced-motion: no-preference) {

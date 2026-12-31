@@ -50,7 +50,7 @@ html:not(.motion) .shelf { display: none; }
 
 /* 年表。既定は縦の並び */
 .title { font-size: clamp(28px, 3.7vw, 60px); line-height: 1.2; margin: 0 0 32px; }
-.year { position: relative; --r: min(60px, calc((100vh - 100px) / 12)); --r: min(60px, calc((100dvh - 100px) / 12)); --s: min(38px, calc(var(--r) - 4px)); width: fit-content; margin: auto; }
+.year { position: relative; --r: min(60px, calc((100vh - 100px) / 12)); --r: min(60px, calc((100svh - 100px) / 12)); --s: min(38px, calc(var(--r) - 4px)); width: fit-content; margin: auto; }
 .year li { display: grid; grid-template-columns: 5.6em var(--s) auto; align-items: center; gap: 18px; height: var(--r); font-size: 16px; line-height: 1.3; }
 .year time { font-size: 14px; text-align: right; white-space: nowrap; }
 .year a { font-weight: 700; text-decoration: none; white-space: nowrap; padding: 6px 0; }
@@ -72,9 +72,12 @@ html:not(.motion) .last .year { margin: 0 auto 72px; }
 /* 動きの途中だけで使う部品は、動きのない並びでは出さない */
 html:not(.motion) :is( .win, .think, .caret-in) { display: none; }
 
-/* ---- 動きあり ---- */
+/* ---- 動きあり ----
+   スマホはアドレスバーの出入りで画面の高さが変わる。中身は低いほう（--low）に置いて動かさず、背景は高いほう（--high）まで敷く */
+.motion { --low: 100vh; --high: 100vh; }
+@supports (height: 100svh) { .motion { --low: 100svh; --high: 100lvh; } }
 .motion .stage { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; }
-.motion .hero { position: absolute; inset: 0; padding: 0; display: block; }
+.motion .hero { position: absolute; inset: 0 0 auto; height: var(--low); padding: 0; display: block; }
 .motion h1 { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
 .motion .techs { position: absolute; inset: 0; display: block; }
 .motion .techs li { position: absolute; width: 0; height: 0; display: block; }
@@ -82,7 +85,7 @@ html:not(.motion) :is( .win, .think, .caret-in) { display: none; }
 .motion .techs li span { position: absolute; top: 34px; left: 0; transform: translateX(-50%); }
 .motion .hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; }
 
-.motion .overview { position: absolute; inset: 0; z-index: 1; padding: 0 max(20px, 5vw); display: grid; align-content: center; pointer-events: none; }
+.motion .overview { position: absolute; inset: 0 0 auto; height: var(--high); z-index: 1; padding: 0 max(20px, 5vw) calc(var(--high) - var(--low)); display: grid; align-content: center; pointer-events: none; }
 .motion .overview.on a { pointer-events: auto; }
 .motion .overview .spot { position: static; }
 .motion .overview .spot img { visibility: hidden; }
@@ -91,8 +94,8 @@ html:not(.motion) :is( .win, .think, .caret-in) { display: none; }
 
 .motion .work { position: absolute; inset: 0; background: none; pointer-events: none; }
 .motion .work.on { pointer-events: auto; }
-.motion .bg { position: absolute; inset: 0; background: var(--bg); }
-.motion .content { position: absolute; inset: 0; max-width: 1680px; padding: 5vh 5vw 116px; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: 3.5vw; align-items: center; }
+.motion .bg { position: absolute; inset: 0 0 auto; height: var(--high); background: var(--bg); }
+.motion .content { position: absolute; inset: 0 0 auto; height: var(--low); max-width: 1680px; padding: 5vh 5vw 116px; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: 3.5vw; align-items: center; }
 .motion .swap { display: grid; align-items: end; }
 .motion .swap > * { grid-area: 1 / 1; }
 .motion .info { margin: 0; }
@@ -110,10 +113,10 @@ html:not(.motion) :is( .win, .think, .caret-in) { display: none; }
 .motion .on .year :is(a, .spot:not(.held)) { pointer-events: auto; cursor: pointer; }
 .motion .on .year .vacant .spot { pointer-events: none; }
 .motion .spot.held img { visibility: hidden; }
-.motion .end { position: absolute; inset: 0; padding: 0; align-content: center; pointer-events: none; }
+.motion .end { position: absolute; inset: 0 0 auto; height: var(--high); padding: 0 0 calc(var(--high) - var(--low)); align-content: center; pointer-events: none; }
 .motion .on .end .more { pointer-events: auto; }
 
-.motion .shelf { position: absolute; left: 0; right: 0; bottom: 28px; padding: 0; z-index: 60; pointer-events: none; }
+.motion .shelf { position: absolute; left: 0; right: 0; top: calc(var(--low) - 80px); padding: 0; z-index: 60; pointer-events: none; }
 .motion .shelf ol { flex-wrap: nowrap; gap: 14px; }
 .motion .shelf li { position: relative; width: 52px; height: 52px; }
 .motion .shelf li::before { content: ''; position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 12px; opacity: var(--slot, 0); }
@@ -133,10 +136,13 @@ html:not(.motion) :is( .win, .think, .caret-in) { display: none; }
   h1 span, .name span { display: block; white-space: normal; }
   .techs li { font-size: 13px; }
   .motion .techs .wide { display: none; }
-  .motion .content { padding: 20px 20px 84px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 24px; }
-  .motion .visual { order: -1; max-width: calc(46vh * 1.4545); }
+  /* 低い画面（iPhone SEなど）では、隙間と絵を詰めて1画面に収める */
+  .motion .content { padding: clamp(10px, (var(--low) - 540px) * 0.2, 20px) 20px clamp(66px, (var(--low) - 540px) * 0.84, 84px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: clamp(12px, (var(--low) - 520px) * 0.2, 24px); }
+  .motion .visual { order: -1; max-width: calc(min(46vh, var(--low) - var(--text, 350px)) * 1.4545); }
+  #site-vuln-checker { --text: 390px; }
   .with { margin: 16px 0; gap: 6px 16px; }
-  .motion .shelf { bottom: 18px; }
+  .motion .with { margin: clamp(8px, (var(--low) - 560px) * 0.2, 16px) 0; }
+  .motion .shelf { top: calc(var(--low) - 56px); }
   .motion .shelf ol { gap: 6px; }
   .motion .shelf li { width: 38px; height: 38px; }
   .motion .shelf li::before { border-radius: 9px; }
