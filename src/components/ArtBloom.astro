@@ -1,0 +1,57 @@
+---
+import Moka from './Moka.astro';
+// 項目（名前・役割・口調・画像）は、アプリのキャラクター作成画面にあるもの。中身と日記は見本
+const fields: [string, string, number][] = [['役割', '日記を読む猫', 172], ['口調', '語尾は「にゃ」', 214]];
+const past: [string, string, boolean][] = [
+  ['2/18', '資料の直しで遅くなった', true],
+  ['2/16', '多めにカレーを作った', false],
+  ['2/13', '打ち合わせが続いた', true],
+  ['2/11', '川沿いを30分散歩', false],
+];
+const y = (i: number) => 84 + i * 46;
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="名前、役割、口調を決めて猫のキャラクター「モカ」をつくると、モカが今日の日記に近い過去の日記を読み、猫の口調でコメントをくれる様子">
+  <g fill="none" stroke="#FF9FB5" stroke-width="3">
+    <path class="link" pathLength="1" d="M318 56V103H342" />
+    <path class="link" pathLength="1" d="M318 103V195H342" />
+    <path class="back" pathLength="1" d="M318 195V276H50V312" />
+    <path class="back" pathLength="1" d="M50 236V312" />
+  </g>
+  <g class="maker">
+    <rect x="1" y="1" width="284" height="236" rx="14" fill="#3A1F4C" stroke="#FF9FB5" stroke-width="2" />
+    <text x="18" y="34" font-size="20" font-weight="700" fill="#FFC9D6">キャラクターをつくる</text>
+    <circle cx="58" cy="94" r="38" fill="none" stroke="#B79CC6" stroke-width="3" stroke-dasharray="7 7" />
+    <text x="58" y="105" font-size="30" font-weight="700" text-anchor="middle" fill="#B79CC6">？</text>
+    <text x="112" y="84" font-size="18" fill="#D9C4E4">名前</text>
+    <path d="M112 128H266M72 182H266M72 224H266" stroke="#7B5A90" stroke-width="2" />
+    {fields.map(([k, , ty]) => <text x="18" y={ty} font-size="18" fill="#D9C4E4">{k}</text>)}
+  </g>
+  <g transform="translate(58 94) scale(.8)"><g class="born"><Moka /></g></g>
+  <text class="set" x="112" y="118" font-size="27" font-weight="900" fill="#fff">モカ</text>
+  {fields.map(([, v, ty]) => <text class="set" x="74" y={ty} font-size="21" font-weight="700" fill="#fff">{v}</text>)}
+  <g class="today">
+    <rect x="300" y="0" width="340" height="56" rx="14" fill="#fff" />
+    <text x="318" y="35" font-size="17" font-weight="700" fill="#8A4A66">今日</text>
+    <text x="366" y="36" font-size="23" fill="#1A1A1A">今日は疲れたな……</text>
+  </g>
+  {past.map(([d, t, near], i) => (
+    <g class={near ? 'near' : 'far'}>
+      <rect x="342" y={y(i)} width="298" height="38" rx="8" fill="#6A4680" />
+      {near && <rect class="on" x="342" y={y(i)} width="298" height="38" rx="8" fill="#FF9FB5" />}
+      <text class={near ? 'memo' : undefined} x="354" y={y(i) + 26} font-size="17" font-weight="700" fill={near ? '#3A1F4C' : '#fff'}>{d}</text>
+      <text class={near ? 'memo' : undefined} x="402" y={y(i) + 26} font-size="19" fill={near ? '#3A1F4C' : '#fff'}>{t}</text>
+    </g>
+  ))}
+  <g transform="translate(50 362)"><g class="talker" data-x="8" data-y="-268"><Moka /></g></g>
+  <g class="think">
+    <path d="M124 350L106 362L124 374Z" fill="#fff" />
+    <rect x="120" y="335" width="112" height="54" rx="14" fill="#fff" />
+    {[0, 1, 2].map((i) => <circle class="dot" cx={152 + i * 24} cy="362" r="6" fill="#4A2C5E" />)}
+  </g>
+  <g class="reply">
+    <path d="M124 350L106 362L124 374Z" fill="#fff" />
+    <rect x="120" y="306" width="520" height="112" rx="14" fill="#fff" />
+    <text x="144" y="351" font-size="26" font-weight="700" fill="#3A1F4C">おつかれさまにゃ。</text>
+    <text x="144" y="392" font-size="26" font-weight="700" fill="#3A1F4C">水曜も遅くまで頑張ってたにゃ。</text>
+  </g>
+</svg>

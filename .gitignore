@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env*
+# 設計書は手元だけに置く
+docs/
+archive/

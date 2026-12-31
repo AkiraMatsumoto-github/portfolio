@@ -1,0 +1,53 @@
+---
+// 上の段は、よくある聞き間違いの例。特定の製品を測った結果ではないので、製品名は出さず「例」と書く
+// 1.8% は kotoba-desktop の README にある自前の評価（225本の音声）
+type Part = [string, boolean];
+const often: Part[][] = [[['ギットハブ', true], ['の', false], ['県名', true], ['を、', false]], [['四半期ごとに直します。', false]]];
+const ours: Part[][] = [[['GitHub', true], ['の', false], ['件名', true], ['を、', false]], [['四半期ごとに直します。', false]]];
+/** 英字は1文字ずつ幅が違う */
+const latin: Record<string, number> = { G: 20, i: 8, t: 12, H: 21, u: 17, b: 17 };
+const wide = (c: string) => latin[c] ?? 27;
+const width = (s: string) => [...s].reduce((n, c) => n + wide(c), 0);
+/** 1文字ずつの位置と、印を付ける言葉の範囲 */
+const lay = (lines: Part[][], x0: number, y0: number) => {
+  const chars: { c: string; x: number; y: number; on: boolean }[] = [];
+  const marks: { x: number; y: number; w: number }[] = [];
+  lines.forEach((l, r) => {
+    let x = x0;
+    const y = y0 + r * 40;
+    l.forEach(([s, on]) => {
+      if (on) marks.push({ x, y, w: width(s) });
+      [...s].forEach((c) => { chars.push({ c, x: x + wide(c) / 2, y, on }); x += wide(c); });
+    });
+  });
+  return { chars, marks };
+};
+const a = lay(often, 24, 176);
+const b = lay(ours, 150, 336);
+const N = 48;
+const h = (i: number) => 10 + 62 * Math.abs(Math.sin(i * 0.55) * Math.sin(i * 0.17 + 0.4));
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="同じ声を文字にした比較。よくある音声入力の例では「GitHub」と「件名」を聞き間違え、kotoba-desktopは正しく書く。文字の誤りは自前の評価で1.8%">
+  <g class="voice">
+    {Array.from({ length: N }, (_, i) => <rect class="bar" x={2 + i * 13.4} y={44 - h(i) / 2} width="7" height={h(i)} fill="#6AB7FF" />)}
+  </g>
+  <g class="lane">
+    <rect x="1" y="104" width="638" height="130" fill="#0F2F57" stroke="#7F9DBD" stroke-width="2" />
+    <text x="24" y="136" font-size="19" fill="#D3DFEC">よくある音声入力の例</text>
+  </g>
+  {a.marks.map((m) => <path class="miss" pathLength="1" d={`M${m.x} ${m.y + 9}H${m.x + m.w}`} stroke="#FF8A7A" stroke-width="5" />)}
+  {a.chars.map((c) => <text class="ch-a" x={c.x} y={c.y} font-size="26" font-weight="700" text-anchor="middle" fill="#C3D0DE">{c.c}</text>)}
+  <g class="lane">
+    <rect x="1" y="256" width="638" height="182" fill="#0C2C54" stroke="#6AB7FF" stroke-width="4" />
+    <text x="150" y="292" font-size="21" font-weight="700" fill="#6AB7FF">kotoba-desktop</text>
+  </g>
+  <g class="chip">
+    {[0, 1, 2].map((i) => <path d={`M${44 + i * 28} 300v-14M${44 + i * 28} 386v14`} stroke="#6AB7FF" stroke-width="5" />)}
+    <rect x="24" y="300" width="96" height="86" fill="#0C2C54" stroke="#6AB7FF" stroke-width="4" />
+    {Array.from({ length: 8 }, (_, i) => <rect class="core" x={36 + (i % 4) * 19} y={312 + Math.floor(i / 4) * 16} width="14" height="10" fill="#6AB7FF" />)}
+    <text x="72" y="373" font-size="21" font-weight="700" text-anchor="middle" fill="#fff">GPU</text>
+  </g>
+  {b.marks.map((m) => <rect class="hit" x={m.x - 2} y={m.y - 26} width={m.w + 4} height="35" fill="#6AB7FF" />)}
+  {b.chars.map((c) => <text class="ch-b" data-word={c.on ? '' : undefined} x={c.x} y={c.y} font-size="26" font-weight="700" text-anchor="middle" fill={c.on ? '#0C2C54' : '#fff'}>{c.c}</text>)}
+  <text class="rate" x="150" y="421" font-size="20" font-weight="700" fill="#fff">文字の誤り 1.8%（自前の評価）</text>
+</svg>

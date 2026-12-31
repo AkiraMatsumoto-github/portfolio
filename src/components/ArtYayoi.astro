@@ -1,0 +1,69 @@
+---
+// 取引の内容は見本。実際のアプリは、入力を始める前に人の承認を待つ（詳細ページに書く）
+const f: [string, string, number, number][] = [
+  // 欄, 入る値, 文の中での位置, 文の中での見え方の幅
+  ['科目', '消耗品費', 122, 96],
+  ['取引手段', '現金', 242, 48],
+  ['金額', '1,000円', 314, 70],
+];
+const menu = ['ホーム', '取引入力', 'レポート'];
+// 声の波。話した所から、左から順に文字へ変わる
+const wave = Array.from({ length: 34 }, (_, i) => 8 + 30 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.31 + 0.5)));
+const y = (i: number) => 134 + i * 56;
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="マイクに話した1文が文字になり、会計ソフトのメニュー、科目、取引手段、金額、登録ボタンが自動で操作されていく様子">
+  <defs>
+    <clipPath id="said"><rect x="94" y="0" width="424" height="66" /></clipPath>
+    <clipPath id="saying"><rect x="518" y="0" width="424" height="66" /></clipPath>
+  </defs>
+  <g class="mic">
+    {[0, 1].map(() => <circle class="ring" cx="34" cy="33" r="32" fill="none" stroke="#7FE0A4" stroke-width="3" />)}
+    <circle cx="34" cy="33" r="32" fill="#7FE0A4" />
+    <rect x="27" y="14" width="14" height="24" rx="7" fill="#0E3529" />
+    <path d="M20 31a14 14 0 0 0 28 0M34 45v7M26 52h16" fill="none" stroke="#0E3529" stroke-width="3.500" stroke-linecap="round" />
+  </g>
+  <path d="M100 22L76 33L100 46Z" fill="#fff" />
+  <rect x="94" y="2" width="424" height="62" rx="14" fill="#fff" />
+  <g clip-path="url(#saying)">
+    {wave.map((h, i) => <rect class="bar" x={122 + i * 11} y={33 - h / 2} width="5" height={h} rx="2" fill="#1F7A52" />)}
+  </g>
+  {f.map((v) => <rect class="mark" x={v[2] - 3} y="14" width={v[3] + 6} height="38" fill="#9BE8B8" />)}
+  <g font-size="24" fill="#1A1A1A" clip-path="url(#said)">
+    <text x="122" y="42" textLength="96">消耗品費</text><text x="218" y="42">を</text>
+    <text x="242" y="42" textLength="48">現金</text><text x="290" y="42">で</text>
+    <text x="314" y="42" textLength="70">1000円</text><text x="388" y="42" textLength="96">登録して</text>
+  </g>
+
+  <rect x="1" y="82" width="638" height="357" fill="#0E3529" stroke="#8DB8A5" stroke-width="2" />
+  <rect x="1" y="82" width="638" height="38" fill="#1D5A45" stroke="#8DB8A5" stroke-width="2" />
+  <text x="16" y="108" font-size="19" font-weight="700" fill="#fff">会計ソフト</text>
+  <g class="auto">
+    <rect x="482" y="88" width="148" height="26" rx="13" fill="#7FE0A4" />
+    <text x="556" y="107" font-size="17" font-weight="700" text-anchor="middle" fill="#0E3529">自動で操作中</text>
+  </g>
+  <path d="M168 120V438" stroke="#8DB8A5" stroke-width="2" />
+  <rect class="pick" x="2" y="180" width="165" height="50" fill="#7FE0A4" />
+  {menu.map((m, i) => <text class={i === 1 ? 'picked' : undefined} x="18" y={161 + i * 52} font-size="20" font-weight="700" fill={i === 1 ? '#0E3529' : '#fff'}>{m}</text>)}
+  <g class="form">
+    {f.map(([name], i) => <text x="186" y={y(i) + 30} font-size="20" fill="#fff">{name}</text>)}
+    {f.map((_, i) => <rect class="field" x="282" y={y(i)} width="342" height="46" fill="#14493A" stroke="#7FE0A4" stroke-width="2" />)}
+    <g class="ok">
+      <rect x="282" y="304" width="136" height="48" fill="#7FE0A4" />
+      <text x="350" y="336" font-size="23" font-weight="700" text-anchor="middle" fill="#0E3529">登録</text>
+    </g>
+  {f.map(([, value], i) => (
+    <g>
+      <text x="298" y={y(i) + 32} font-size="23" font-weight="700" fill="#fff">{value}</text>
+      <rect class="cover" x="410" y={y(i) + 4} width="0" height="38" fill="#14493A" />
+    </g>
+  ))}
+  </g>
+  <g class="done">
+    <rect x="186" y="370" width="438" height="52" fill="#fff" />
+    <circle cx="212" cy="396" r="14" fill="#1F9D5B" />
+    <path d="M205 396l5 6l10-12" fill="none" stroke="#fff" stroke-width="3.500" />
+    <text x="238" y="404" font-size="21" font-weight="700" fill="#0E3529">消耗品費　現金　1,000円</text>
+    <text x="610" y="403" font-size="18" font-weight="700" text-anchor="end" fill="#1F7A52">登録済み</text>
+  </g>
+  <g class="cursor"><g class="tap"><path d="M370 332l0 42l11 -10l8 18l9 -4l-8 -17l15 -1Z" fill="#fff" stroke="#0E3529" stroke-width="2.500" /></g></g>
+</svg>

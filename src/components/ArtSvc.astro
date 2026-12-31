@@ -1,0 +1,68 @@
+---
+// 判定は見本。色だけでなく、印と言葉でも分かるようにする
+const orgs: [string, string][] = [['NIST', '見つかった脆弱性'], ['CISA', '悪用された実績']];
+const days = ['月', '火', '水', '木', '金'];
+const parts: [string, string, string, string][] = [
+  ['テーマ', '✓', '問題なし', '#7FE0A4'],
+  ['追加機能', '!', '更新が必要', '#FF7D6E'],
+  ['本体', '?', '確認が必要', '#F0CD7C'],
+];
+const oy = (i: number) => 30 + i * 92;
+const dy = (i: number) => 176 - i * 26;
+const px = (i: number) => 14 + i * 208;
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="米政府機関のNISTとCISAのデータが毎日データベースにたまり、それをもとに手元のサイトを診断する様子">
+  <g class="org">
+    <text x="0" y="17" font-size="19" font-weight="700" fill="#fff">米政府機関</text>
+    {orgs.map(([name, what], i) => (
+      <g>
+        <rect x="1" y={oy(i)} width="198" height="78" fill="#2F4152" stroke="#A9B8C5" stroke-width="2" />
+        <text x="16" y={oy(i) + 34} font-size="25" font-weight="900" fill="#fff">{name}</text>
+        <text x="16" y={oy(i) + 63} font-size="19" fill="#D5DEE6">{what}</text>
+      </g>
+    ))}
+  </g>
+  <g fill="none" stroke="#A9B8C5" stroke-width="3">
+    {orgs.map((_, i) => <path class="feed" pathLength="1" d={`M200 ${oy(i) + 39}C236 ${oy(i) + 39} 232 115 262 115`} />)}
+    <path class="feed" pathLength="1" d="M358 115H424" />
+  </g>
+  <g class="daily">
+    <circle cx="310" cy="115" r="48" fill="#101920" />
+    <g class="turn"><path d="M310 71A44 44 0 1 1 268 102" fill="none" stroke="#FF7D6E" stroke-width="5" /><path d="M258 104L268 86L280 104Z" fill="#FF7D6E" /></g>
+    <text x="310" y="124" font-size="25" font-weight="900" text-anchor="middle" fill="#fff">毎日</text>
+  </g>
+  <g class="db">
+    <path d="M424 20V200A108 16 0 0 0 640 200V20Z" fill="#101920" stroke="#A9B8C5" stroke-width="2" />
+    <ellipse cx="532" cy="20" rx="108" ry="16" fill="#2F4152" stroke="#A9B8C5" stroke-width="2" />
+    <text x="532" y="62" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">脆弱性DB</text>
+  </g>
+  {days.map((d, i) => (
+    <g class="day" data-y={115 - dy(i) - 11}>
+      <rect x="440" y={dy(i)} width="184" height="22" fill="#FF7D6E" />
+      <text x="452" y={dy(i) + 17} font-size="17" font-weight="700" fill="#22303F">{d}</text>
+      <rect x="484" y={dy(i) + 8} width={[120, 96, 128, 84, 110][i]} height="6" fill="#22303F" opacity=".55" />
+    </g>
+  ))}
+  <path class="use" pathLength="1" d="M532 216V264" fill="none" stroke="#FF7D6E" stroke-width="4" />
+  <g class="site">
+    <rect x="1" y="264" width="638" height="174" fill="#2F4152" stroke="#A9B8C5" stroke-width="2" />
+    <path d="M1 302H639" stroke="#A9B8C5" stroke-width="2" />
+    {[0, 1, 2].map((i) => <circle cx={20 + i * 18} cy="283" r="5" fill="#A9B8C5" />)}
+    <text x="80" y="290" font-size="19" font-weight="700" fill="#fff">手元のサイト</text>
+    {parts.map(([name], i) => (
+      <g>
+        <rect x={px(i)} y="314" width="196" height="112" fill="#22303F" />
+        <text x={px(i) + 98} y="350" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">{name}</text>
+      </g>
+    ))}
+  </g>
+  {parts.map(([, mark, label, color], i) => (
+    <g class="result">
+      <rect x={px(i)} y="314" width="196" height="112" fill="none" stroke={color} stroke-width="3" />
+      <circle cx={px(i) + 32} cy="392" r="15" fill={color} />
+      <text x={px(i) + 32} y="399" font-size="20" font-weight="900" text-anchor="middle" fill="#22303F">{mark}</text>
+      <text x={px(i) + 58} y="400" font-size="23" font-weight="700" fill="#fff">{label}</text>
+    </g>
+  ))}
+  <rect class="scan" x="0" y="304" width="8" height="133" fill="#FF7D6E" opacity="0" />
+</svg>

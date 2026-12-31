@@ -1,0 +1,151 @@
+---
+import '@fontsource/zen-kaku-gothic-new/400.css';
+import '@fontsource/zen-kaku-gothic-new/700.css';
+import '@fontsource/zen-kaku-gothic-new/900.css';
+import '../styles/base.css';
+import '../styles/top.css';
+import { Image } from 'astro:assets';
+import ArtShift from '../components/ArtShift.astro';
+import ArtKotoba from '../components/ArtKotoba.astro';
+import ArtLeadhub from '../components/ArtLeadhub.astro';
+import ArtNazotoki from '../components/ArtNazotoki.astro';
+import ArtGlance from '../components/ArtGlance.astro';
+import ArtBloom from '../components/ArtBloom.astro';
+import ArtSvc from '../components/ArtSvc.astro';
+import ArtYayoi from '../components/ArtYayoi.astro';
+import ShiftShots from '../components/ShiftShots.astro';
+import Meta from '../components/Meta.astro';
+import Work from '../components/Work.astro';
+import { detailUrl, icon, nextX, products, techs, timeline } from '../data';
+import kotoba from '../assets/works/kotoba.webp';
+import leadhub from '../assets/works/leadhub.webp';
+import nazotoki from '../assets/works/lateralquiz.webp';
+import glance from '../assets/works/glance.webp';
+import bloom from '../assets/works/bloom.webp';
+import svc from '../assets/works/svc.webp';
+import yayoi from '../assets/works/yayoi.webp';
+
+const wide = '(min-width: 768px) 58vw, 92vw';
+const tall = '(min-width: 768px) 28vw, 44vw';
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <Meta title="Akira Matsumoto Portfolio 2026" description="2026年につくった、メディア、アプリ、Chromeプラグインの8つのサービス。使った技術と仕組みを紹介します。" image="top" />
+    <script is:inline>
+      if (matchMedia('(min-height: 560px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('motion');
+    </script>
+  </head>
+  <body>
+    <main class="track">
+      <div class="stage">
+        <header class="hero">
+          <ul class="techs" aria-label="使っている技術">
+            {techs.map((t) => (
+              <li class:list={{ wide: !t.mobile }} data-tech={t.id}>
+                <img src={icon(t.file)} alt="" width="48" height="48" /><span>{t.name}</span>
+              </li>
+            ))}
+          </ul>
+          <h1><span>Akira </span><span>Matsumoto</span><span class="second"><span>Portfolio </span><span>2026</span></span></h1>
+          <a class="hint" href="#products">スクロール<i aria-hidden="true">↓</i></a>
+        </header>
+
+        <section class="overview" id="products" aria-labelledby="products-title">
+          <h2 class="title" id="products-title">Products</h2>
+          <ul>
+            {products.map((p) => (
+              <li>
+                <span class="spot"><img src={icon(p.file)} alt="" width="88" height="88" /></span>
+                <div>
+                  <p class="cat">{p.category}</p>
+                  <a href={`#${p.slug}`}>{p.name}</a>
+                  <p class="one">{p.tag.split('/').map((t) => <span>{t}</span>)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Work id="shift">
+          <ArtShift />
+          <ShiftShots class="screen" />
+        </Work>
+
+        <Work id="leadhub">
+          <ArtLeadhub />
+          <div class="screen flat" style="--h:62.50%"><Image src={leadhub} alt="LeadHubの画面" widths={[640, 960, 1280]} sizes={wide} loading="eager" fetchpriority="low" /></div>
+        </Work>
+
+        <Work id="glance">
+          <ArtGlance />
+          <div class="screen flat" style="--h:62.50%"><Image src={glance} alt="Glanceのデモ画面。5つのサイトの数字が並んでいる" widths={[640, 960, 1280]} sizes={wide} loading="eager" fetchpriority="low" /></div>
+        </Work>
+
+        <Work id="bloom">
+          <ArtBloom />
+          <div class="screen flat" style="--h:62.50%"><Image src={bloom} alt="BLOOMの日記の画面。書いた日記の下に、自分でつくった猫のキャラクターのコメントが届いている" widths={[640, 960, 1280]} sizes={wide} loading="eager" fetchpriority="low" /></div>
+        </Work>
+
+        <Work id="nazotoki">
+          <ArtNazotoki />
+          <div class="screen tall" style="--w:42.12%"><Image src={nazotoki} alt="謎解きはブランチの前にの画面。AIのメイドに質問を重ねている" widths={[320, 598]} sizes={tall} loading="eager" fetchpriority="low" /></div>
+        </Work>
+
+        <Work id="site-vuln-checker">
+          <ArtSvc />
+          <div class="screen flat" style="--h:62.50%"><Image src={svc} alt="見本のサイトの横に、サイト脆弱性チェッカーの判定結果が赤・黄・緑に分かれて並んでいる" widths={[640, 960, 1280]} sizes={wide} loading="eager" fetchpriority="low" /></div>
+        </Work>
+
+        <Work id="yayoi-copilot">
+          <ArtYayoi />
+          <div class="screen flat" style="--h:48.06%"><Image src={yayoi} alt="弥生会計オンラインの画面と、右側で指示を受けるYayoi Copilot" widths={[640, 960, 1280]} sizes={wide} loading="eager" fetchpriority="low" /></div>
+        </Work>
+
+        <Work id="kotoba-desktop">
+          <ArtKotoba />
+          <div class="screen typed">
+            <p>GitHubの件名を、<br />四半期ごとに直します。<i class="caret" aria-hidden="true"></i></p>
+            <Image src={kotoba} alt="kotoba-desktopの入力パネル。待機中、聞き取り中、変換中の3つの状態" widths={[640, 1280]} sizes="(min-width: 768px) 58vw, 92vw" loading="eager" />
+          </div>
+        </Work>
+
+        <section class="work last" id="timeline" aria-labelledby="timeline-title" style="--bg:#0C0C0C">
+          <div class="bg"></div>
+          <div class="content">
+            <h2 class="title" id="timeline-title">TimeLine</h2>
+            <ol class="year" style={`--span:${nextX}`}>
+              <i class="axis" aria-hidden="true"></i>
+              {timeline.map((p, i) => (
+                <li class={i % 2 ? 'down' : 'up'} data-slug={p.slug} data-file={p.file} style={`--x:${p.x}`}>
+                  <time datetime={p.since.slice(0, 7)}><span class:list={{ same: !p.newYear }}>{p.year}</span>{p.month}</time>
+                  <i class="stem" aria-hidden="true"></i>
+                  <span class="spot"><img src={icon(p.file)} alt="" width="88" height="88" /></span>
+                  <a href={detailUrl(p.slug)}>{p.name}</a>
+                </li>
+              ))}
+              <li class:list={['vacant', timeline.length % 2 ? 'down' : 'up']} aria-hidden="true" style={`--x:${nextX}`}><span class="spot"></span></li>
+            </ol>
+            <div class="end">
+              <p class="name"><span>Akira </span><span>Matsumoto</span></p>
+              <a class="more" href="https://github.com/AkiraMatsumoto-github">GitHub</a>
+            </div>
+          </div>
+        </section>
+
+        <nav class="shelf" aria-label="作品">
+          <ol>
+            {products.map((p) => (
+              <li data-slug={p.slug} data-file={p.file} data-from={p.from.join(' ')}>
+                <button type="button" aria-label={p.name}>
+                  <span class="fly"><span class="pop"><img src={icon(p.file)} alt="" width="88" height="88" /></span></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </main>
+    <script>import '../scripts/top';</script>
+  </body>
+</html>

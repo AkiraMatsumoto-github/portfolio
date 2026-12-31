@@ -1,0 +1,57 @@
+---
+// 国の機関と業種の組み合わせは、LeadHub が画面の「出典」で公開している範囲だけを書く
+const sources: [string, string, string, number, number, number][] = [
+  // 機関, 業種, 形式, はじめの位置のずれ x, y, 傾き
+  ['国土交通省', '運送・建設', 'Excel', 24, 16, -6],
+  ['厚生労働省', '食品', 'CSV', 250, -60, 5],
+  ['税関', '倉庫・通関', 'Excel', 60, 30, 4],
+  ['環境省', '製造', 'ZIP', 380, -70, -5],
+];
+const steps = ['抽出', '変換', '格納'];
+const rows: [string, number][] = [['運送', 104], ['建設', 78], ['食品', 92], ['倉庫', 60], ['製造', 98]];
+const cy = (i: number) => 46 + i * 116;
+const ry = (i: number) => 134 + i * 54;
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="国土交通省、厚生労働省、税関、環境省などの業界ごとのデータが、抽出、変換、格納を通って、1つのデータベースにたまる様子">
+  <g fill="none" stroke="#5FD8CC" stroke-width="3">
+    {sources.map((_, i) => <path class="link" pathLength="1" d={`M206 ${cy(i)}C238 ${cy(i)} 232 134 264 134`} />)}
+    <path class="load" pathLength="1" d="M394 346C424 346 412 226 446 226" />
+  </g>
+  {sources.map((_, i) => <rect class="pack" data-x={-60} data-y={cy(i) - 134} x="256" y="126" width="18" height="16" fill="#fff" opacity="0" />)}
+  {sources.map(([org, field, kind, x, y, r], i) => (
+    <g transform={`translate(0 ${cy(i) - 46})`}>
+      <g class="sheet" data-x={x} data-y={y} data-r={r}>
+        <g class="float">
+          <rect width="206" height="92" fill="#1B5560" stroke="#8FB9BD" stroke-width="1.5" />
+          <text x="14" y="38" font-size="23" font-weight="700" fill="#fff">{org}</text>
+          <text x="14" y="72" font-size="19" fill="#D3E6E7">{field}</text>
+          <text x="194" y="72" font-size="17" font-weight="700" text-anchor="end" fill="#5FD8CC">{kind}</text>
+        </g>
+      </g>
+    </g>
+  ))}
+  <g class="etl">
+    <rect x="264" y="38" width="130" height="364" fill="#0C2F37" stroke="#5FD8CC" stroke-width="3" />
+    <text x="329" y="74" font-size="25" font-weight="900" text-anchor="middle" fill="#fff">ETL</text>
+    <path d="M329 172v28M329 278v28" stroke="#5FD8CC" stroke-width="3" />
+    {steps.map((s, i) => (
+      <g>
+        <rect x="280" y={94 + i * 106} width="98" height="78" fill="#1B5560" />
+        <rect class="step" x="280" y={94 + i * 106} width="98" height="78" fill="#0B7F75" />
+        <text x="329" y={142 + i * 106} font-size="24" font-weight="700" text-anchor="middle" fill="#fff">{s}</text>
+      </g>
+    ))}
+  </g>
+  <g class="table">
+    <path d="M446 48V392A97 20 0 0 0 640 392V48Z" fill="#fff" />
+    <ellipse cx="543" cy="48" rx="97" ry="20" fill="#D9E9EA" />
+    <text x="543" y="98" font-size="19" font-weight="700" text-anchor="middle" fill="#12404A" textLength="164">1つのデータベース</text>
+    {rows.map(([name, w], i) => (
+      <g class="row">
+        <rect x="460" y={ry(i) - 20} width="166" height="42" fill="#E3EFEF" />
+        <text x="472" y={ry(i) + 8} font-size="20" font-weight="700" fill="#12404A">{name}</text>
+        <rect class="amount" x="520" y={ry(i) - 4} width={w * 0.92} height="10" fill="#0B7F75" />
+      </g>
+    ))}
+  </g>
+</svg>

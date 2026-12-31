@@ -1,0 +1,40 @@
+---
+// 折れ線は見本。実際の数字ではない
+const S: [string, string, number, number, number[]][] = [
+  // サービス, 色, 窓の位置 x, y, 7日分の値
+  ['GA4', '#7F9DFF', 0, 16, [20, 34, 30, 52, 26, 40, 46]],
+  ['Search Console', '#FFC46B', 386, 0, [14, 26, 22, 50, 30, 32, 38]],
+  ['Bing', '#5FD8CC', 142, 152, [30, 24, 34, 44, 20, 28, 24]],
+  ['Cloudflare', '#C9A4FF', 400, 226, [24, 30, 26, 54, 34, 30, 42]],
+  ['SNS', '#FF9FB5', 30, 304, [10, 18, 40, 48, 16, 22, 30]],
+];
+const X = (k: number) => 190 + k * 71;
+const lane = (i: number) => 22 + i * 76;
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="5つのサービスの折れ線が、1つの画面の同じ時間軸にそろう様子">
+  <g class="frame">
+    <rect x="2" y="2" width="636" height="436" fill="#141A35" stroke="#7F9DFF" stroke-width="2.5" />
+    {[...'月火水木金土日'].map((d, k) => (
+      <g class="day">
+        <path d={`M${X(k)} 18V394`} stroke="#fff" stroke-opacity="0.2" stroke-width="1.500" />
+        <text x={X(k)} y="422" font-size="19" text-anchor="middle" fill="#fff">{d}</text>
+      </g>
+    ))}
+  </g>
+  {S.map(([, , x, y], i) => (
+    <g class="win"><g class="float" data-k={i}>
+      <rect x={x} y={y} width="236" height="126" fill="#1B2140" stroke="#95A1CC" stroke-width="1.500" />
+      <path d={`M${x} ${y + 36}h236`} stroke="#95A1CC" stroke-width="1.500" />
+    </g></g>
+  ))}
+  {S.map(([name, color, x, y, v], i) => (
+    <g>
+      <g class="curve" data-x={x + 14 - 190 * 0.485} data-y={y + 48 - lane(i)}><g class="float" data-k={i}>
+        <path d={'M' + v.map((n, k) => `${X(k)} ${lane(i) + 62 - n}`).join('L')} fill="none" stroke={color} stroke-width="5" stroke-linejoin="round" />
+      </g></g>
+      <g class="name" data-x={x + 12 - 20} data-y={y + 26 - (lane(i) + 42)}><g class="float" data-k={i}>
+        <text x="20" y={lane(i) + 42} font-size="20" font-weight="700" fill="#fff">{name}</text>
+      </g></g>
+    </g>
+  ))}
+</svg>

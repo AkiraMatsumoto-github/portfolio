@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import logishift from '../assets/works/logishift.webp';
+import conshift from '../assets/works/conshift.webp';
+import techshift from '../assets/works/techshift.webp';
+import finshift from '../assets/works/finshift.webp';
+
+const { class: extra, sizes = '(min-width: 768px) 30vw, 46vw' } = Astro.props;
+const shots = [
+  { src: logishift, name: 'LogiShift', field: '物流', color: '#0A6F8A' },
+  { src: conshift, name: 'ConShift', field: '建設', color: '#2B7352' },
+  { src: techshift, name: 'TechShift', field: '次世代技術', color: '#1F57B0' },
+  { src: finshift, name: 'FinShift', field: '金融', color: '#45408F' },
+];
+---
+<div class:list={['shots', extra]}>
+  {shots.map((s) => (
+    <figure style={`--f:${s.color}`}>
+      <Image src={s.src} alt={`${s.name}の画面`} widths={[480, 800, 1280]} sizes={sizes} loading="eager" />
+      <figcaption><b>{s.field}</b><span>{s.name}</span></figcaption>
+    </figure>
+  ))}
+</div>

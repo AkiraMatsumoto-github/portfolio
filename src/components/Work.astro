@@ -1,0 +1,26 @@
+---
+import { detailUrl, icon, phrases, products } from '../data';
+interface Props { id: string }
+const { id } = Astro.props;
+const p = products.find((x) => x.slug === id)!;
+---
+<section class="work" id={id} style={`--bg:${p.bg};--c:${p.color}`}>
+  <div class="bg"></div>
+  <div class="content">
+    <div class="copy">
+      <div class="swap">
+        <p class="lead">{phrases(p.lead).map((t) => <span>{t}</span>)}</p>
+        <div class="info">
+          <p class="meta">{p.category} ／ {p.status}</p>
+          <h2>{phrases(p.title).map((t) => <span>{t}</span>)}</h2>
+          <p class="tag">{phrases(p.tag).map((t) => <span>{t}</span>)}</p>
+        </div>
+      </div>
+      <ul class="with">
+        {p.tech.map((t) => <li class:list={{ plain: !t.file }}>{t.file && <img src={icon(t.file)} alt="" width="24" height="24" />}{t.name}</li>)}
+      </ul>
+      <a class="more" href={detailUrl(id)}>詳しく見る</a>
+    </div>
+    <div class="visual"><slot /></div>
+  </div>
+</section>

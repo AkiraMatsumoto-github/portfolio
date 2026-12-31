@@ -1,0 +1,58 @@
+---
+import { icon } from '../data';
+import { systems, type Layout } from '../systems';
+interface Props { id: string }
+const { id } = Astro.props;
+const s = systems[id];
+if (!s) throw new Error(`systems.ts に図がありません: ${id}`);
+const views: { name: 'pc' | 'sp'; w: number; d: Layout }[] = [{ name: 'pc', w: 1120, d: s.pc }, { name: 'sp', w: 350, d: s.sp }];
+/** 技術のアイコンは白で描いてあるので、白い箱では黒に塗り替えて埋め込む。CSSのfilterはSafariで図の中の絵に効かない */
+const raw = import.meta.glob<string>('../assets/icons/t-*.svg', { query: '?raw', import: 'default', eager: true });
+const black = (name: string) => {
+  const svg = raw[`../assets/icons/${name}`];
+  if (!svg?.includes('#fff')) throw new Error(`白で描いたアイコンがありません: ${name}`);
+  return `data:image/svg+xml,${encodeURIComponent(svg.replaceAll('#fff', '#000'))}`;
+};
+const line = (p: number[]) => p.map((v, i) => (i === 0 ? 'M' : i % 2 ? ' ' : 'L') + v).join('');
+/** 箱の中の、絵・名前・説明の縦位置。3つをまとめて上下の中央に置く */
+const place = ([, y, , h, , sub, img, core]: Layout['n'][number]) => {
+  const size = core ? 30 : 24;
+  const top = y + (h - ((img ? size + 8 : 0) + (core ? 24 : 20) + (sub ? 22 : 0))) / 2;
+  const text = top + (img ? size + 8 : 0);
+  return { size, top, name: text + (core ? 19 : 16), sub: text + (core ? 44 : 38) };
+};
+---
+<section class="wrap system">
+  <h2>仕組み</h2>
+  <p class="say">{s.say}</p>
+  {views.map(({ name, w, d }) => (
+    <svg class={name} viewBox={`0 0 ${w} ${d.h}`} role="img" aria-label={`仕組みの図。${s.say}`} data-reveal>
+      <defs>
+        {(['a', 'k'] as const).map((k) => (
+          <marker id={`${name}-${k}`} class={k} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth={k === 'k' ? 16 : 12} markerHeight={k === 'k' ? 16 : 12} orient="auto"><path d="M0 0L10 5L0 10z" /></marker>
+        ))}
+      </defs>
+      {d.z.map(([x, y, zw, zh, t, tx]) => <><rect class="zone" x={x} y={y} width={zw} height={zh} /><text class="z" x={tx ?? x + 16} y={y + 28}>{t}</text></>)}
+      {d.e.map(([p, , , kind], i) => (
+        <g style={`--i:${i}`}>
+          <path class:list={['w', kind]} d={line(p)} pathLength={kind === 'd' ? undefined : 1} />
+          <path class="tip" d={line(p)} marker-end={`url(#${name}-${kind === 'k' ? 'k' : 'a'})`} />
+        </g>
+      ))}
+      {d.n.map((n) => {
+        const [x, y, nw, nh, t, sub, img, core, plan] = n;
+        const at = place(n);
+        return (
+          <g class:list={['node', { core, plan }]}>
+            <rect x={x} y={y} width={nw} height={nh} />
+            {img && <image href={!core && img.startsWith('t-') ? black(img) : icon(img)} x={x + nw / 2 - at.size / 2} y={at.top} width={at.size} height={at.size} />}
+            <text class="t" x={x + nw / 2} y={at.name}>{t}</text>
+            {sub && <text class="s" x={x + nw / 2} y={at.sub}>{sub}</text>}
+          </g>
+        );
+      })}
+      {d.e.map(([, t, p, , inside]) => t && p && <text class:list={['l', { inside }]} x={p[0]} y={p[1]}>{t}</text>)}
+      {d.x?.map(([x, y, t, inside]) => <text class:list={['l', { inside }]} x={x} y={y}>{t}</text>)}
+    </svg>
+  ))}
+</section>

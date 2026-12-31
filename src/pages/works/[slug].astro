@@ -1,0 +1,142 @@
+---
+import '@fontsource/zen-kaku-gothic-new/400.css';
+import '@fontsource/zen-kaku-gothic-new/700.css';
+import '@fontsource/zen-kaku-gothic-new/900.css';
+import '../../styles/base.css';
+import '../../styles/detail.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Meta from '../../components/Meta.astro';
+import System from '../../components/System.astro';
+import ShiftShots from '../../components/ShiftShots.astro';
+import { detailUrl, icon, phrases, products } from '../../data';
+
+export async function getStaticPaths() {
+  return (await getCollection('works')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const at = products.findIndex((p) => p.slug === entry.id);
+if (at < 0) throw new Error(`data.ts に作品がありません: ${entry.id}`);
+const p = products[at];
+const next = products[(at + 1) % products.length];
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../assets/works/*.webp', { eager: true });
+const shot = data.image && shots[`../../assets/works/${data.image}.webp`].default;
+const tall = !!shot && shot.height > shot.width;
+---
+<!doctype html>
+<html lang="ja" style={`--bg:${p.bg};--c:${p.color}`}>
+  <head>
+    <Meta title={`${p.name} | Akira Matsumoto Portfolio 2026`} description={data.description} image={entry.id} />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('move');
+    </script>
+  </head>
+  <body>
+    <div class="top">
+      <header class="wrap bar">
+        <a href="/">Portfolio</a>
+        <a href="/#products">Products</a>
+      </header>
+      <div class="wrap head">
+        <div>
+          <p class="meta">{p.category} ／ {p.status}</p>
+          <h1>{phrases(p.title).map((t) => <span>{t}</span>)}</h1>
+          <p class="tag">{phrases(p.tag).map((t) => <span>{t}</span>)}</p>
+        </div>
+        <div>
+          <p class="lead">{phrases(p.lead).map((t) => <span>{t}</span>)}</p>
+          <ul class="with">
+            {p.tech.map((t) => <li>{t.file && <img src={icon(t.file)} alt="" width="24" height="24" />}{t.name}</li>)}
+          </ul>
+        </div>
+        <ul class="links" aria-label="実物を開く">
+          {data.links.map((l) => <li><a class="more" href={l.url}>{l.name}</a></li>)}
+        </ul>
+      </div>
+      <div class="wrap hero-shot">
+        {shot
+          ? <Image src={shot} alt={`${p.name}の画面`} class:list={['one', { tall }]} widths={[640, 1120, 1600, 2240].filter((w) => w <= shot.width)} sizes={tall ? '420px' : '(min-width: 1216px) 1120px, 94vw'} loading="eager" />
+          : <ShiftShots sizes="(min-width: 1120px) 555px, 46vw" />}
+      </div>
+    </div>
+
+    <main class="body">
+      <section class="wrap sec">
+        <h2>{data.intro}</h2>
+        <div class="text"><Content /></div>
+      </section>
+
+      {data.built && (
+        <section class="wrap sec">
+          <h2>つくったもの</h2>
+          <div class="text"><p>{data.built}</p></div>
+        </section>
+      )}
+
+      {data.results && (
+        <section class="wrap sec">
+          <h2>{data.results.title}</h2>
+          <div class="text">
+            <ul class="results" style={`--n:${data.results.items.length}`}>
+              {data.results.items.map((r) => (
+                <li><h3>{r.name}</h3>{r.age && <p class="age">{r.age}</p>}<p class="num">{r.value.startsWith('約') && <small>約</small>}{r.value.replace('約', '')}<small>{r.unit}</small></p><p>{r.text}</p></li>
+              ))}
+            </ul>
+            {data.results.note && <p class="note">{data.results.note}</p>}
+            {data.results.table && (
+              <table>
+                <caption>{data.results.table.caption}</caption>
+                <thead><tr>{data.results.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+                <tbody>{data.results.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+              </table>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section class="wrap sec">
+        <h2>{data.pointsTitle}</h2>
+        <ol class="points">
+          {data.points.map((q) => <li><h3>{q.title}</h3><p>{q.text}</p></li>)}
+        </ol>
+      </section>
+
+      <System id={entry.id} />
+
+      <section class="tech">
+        {data.flow ? (
+          <div class="band">
+            <div class="wrap">
+              <h2>使っている技術</h2>
+              <ol class="flow" data-reveal style={`--n:${data.flow.length}`}>
+                {data.flow.map((f, i) => <li style={`--i:${i}`}><h3>{f.name}</h3><p>{f.text}</p></li>)}
+              </ol>
+            </div>
+          </div>
+        ) : <h2 class="wrap">使っている技術</h2>}
+        <dl class="wrap uses">
+          {data.tech.map((t) => <div><dt>{t.name}</dt><dd>{t.use}</dd></div>)}
+        </dl>
+      </section>
+    </main>
+
+    <a class="next" href={detailUrl(next.slug)} style={`--bg:${next.bg}`}>
+      <span class="wrap" data-reveal>
+        <span class="label">次の作品</span>
+        <span class="lead">{phrases(next.lead).map((t) => <span>{t}</span>)}</span>
+        <span class="name"><img src={icon(next.file)} alt="" width="56" height="56" />{next.name}<i aria-hidden="true">→</i></span>
+      </span>
+    </a>
+    <script>
+      const seen = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('seen');
+        seen.unobserve(e.target);
+      }), { threshold: 0.35 });
+      document.querySelectorAll('[data-reveal]').forEach((e) => seen.observe(e));
+    </script>
+  </body>
+</html>

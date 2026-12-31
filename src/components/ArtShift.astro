@@ -1,0 +1,63 @@
+---
+// 見出しは見本。採点の数字も実際のデータではない
+const heads: [string, number, number, number, number][] = [
+  // 見出し, 点数, はじめの位置のずれ x, y, 傾き
+  ['倉庫の自動化', 92, 210, 40, -9],
+  ['新店舗の開店', 24, 430, -30, 7],
+  ['人事のお知らせ', 18, 60, 90, 12],
+  ['橋の点検技術', 88, 400, -10, -6],
+  ['全固体電池', 95, 200, 20, 8],
+  ['季節の挨拶', 12, 455, 60, -12],
+  ['決済の統合', 90, 30, 30, -5],
+  ['懇親会の報告', 9, 290, -20, 10],
+];
+// いちばん点の高い見出しを、記事にする例として使う
+const top = heads.findIndex((h) => h[1] === Math.max(...heads.map((v) => v[1])));
+// 記事の仕組みが実際に集めるもの（外部の調査と、自分のサイトの過去の記事）
+const finds = ['一次情報', '関連ニュース', '過去の記事'];
+const fy = (i: number) => 92 + i * 96;
+const sy = (i: number) => 176 + i * 82;
+---
+<svg class="art" viewBox="0 0 640 440" role="img" aria-label="ニュースの見出しが採点で選ばれ、一次情報、関連ニュース、過去の記事が集められて、詳しい記事になる様子">
+  <g fill="none" stroke="#22C3E6" stroke-width="2.5">
+    <path class="in" pathLength="1" d={`M186 ${top * 55 + 23}H224`} />
+    {finds.map((_, i) => <path class="out" pathLength="1" d={`M392 ${fy(i) + 40}C418 ${fy(i) + 40} 410 ${sy(i) + 28} 438 ${sy(i) + 28}`} />)}
+  </g>
+  {heads.map(([t, s, x, y, r], i) => (
+    <g transform={`translate(0 ${i * 55 + 2})`}>
+      <g class:list={['strip', s > 50 ? 'keep' : 'drop']} data-x={x} data-y={y} data-r={r}>
+        <g class="float">
+          <rect class:list={['face', i === top && 'best']} width="186" height="42" fill={s > 50 ? '#15526B' : '#0D2F45'} stroke={i === top ? '#22C3E6' : '#7C9CAE'} stroke-width={i === top ? 3 : 1.5} />
+          <text x="12" y="28" font-size="18" fill="#fff">{t}</text>
+          <text class="score" x="176" y="28" font-size="18" font-weight="700" text-anchor="end" fill={s > 50 ? '#22C3E6' : '#9FB4C1'}>{s}</text>
+        </g>
+      </g>
+    </g>
+  ))}
+  <g class="desk">
+    <rect x="224" y="36" width="180" height="348" fill="#0A2436" stroke="#22C3E6" stroke-width="2.500" />
+    <text x="314" y="71" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">関連情報を集める</text>
+  </g>
+  {finds.map((n, i) => (
+    <g class="find">
+      <rect x="236" y={fy(i)} width="156" height="80" fill="#15526B" />
+      <text x="250" y={fy(i) + 32} font-size="21" font-weight="700" fill="#fff">{n}</text>
+      <rect x="250" y={fy(i) + 46} width="124" height="6" fill="#7C9CAE" /><rect x="250" y={fy(i) + 60} width={[92, 110, 78][i]} height="6" fill="#7C9CAE" />
+    </g>
+  ))}
+  <g class="doc">
+    <rect x="444" y="18" width="196" height="414" fill="#5C7C8E" />
+    <rect x="438" y="10" width="196" height="414" fill="#fff" />
+    <text x="454" y="45" font-size="23" font-weight="900" fill="#0D2F45">全固体電池</text>
+    <rect x="454" y="60" width="164" height="94" fill="#0E6E8A" />
+    <path d="M492 88H574V126H492ZM574 100H582V114H574" fill="none" stroke="#fff" stroke-width="5" />
+    <path d="M536 91L524 109H541L530 124" fill="none" stroke="#fff" stroke-width="4" />
+  </g>
+  {finds.map((_, i) => (
+    <g>
+      <rect class="line" x="454" y={sy(i)} width={[96, 118, 84][i]} height="13" fill="#0E8FB0" />
+      {[0, 1, 2].map((k) => <rect class="line" x="454" y={sy(i) + 24 + k * 15} width={[[132, 124, 96], [128, 134, 110], [134, 120, 72]][i][k]} height="7" fill="#90A2AF" />)}
+      <path class="check" pathLength="1" d={`M598 ${sy(i) + 8}l7 8l12-15`} fill="none" stroke="#0A8F63" stroke-width="4.500" />
+    </g>
+  ))}
+</svg>

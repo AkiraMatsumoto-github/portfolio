@@ -1,0 +1,28 @@
+/* 色の役割: アイコンが動く場面（冒頭・年表）は黒、立ち止まって見る場面（一覧・終わり）はグレー、作品は1件ずつの色 */
+:root { --gray: #34383d; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #0c0c0c; color: #fff; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 17px/1.8 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; }
+a, button { color: inherit; font: inherit; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+.lead, .tag { display: flex; flex-wrap: wrap; }
+.with { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 28px 0; font-weight: 700; font-size: clamp(15px, 1.3vw, 21px); line-height: 1.4; }
+.with li { display: flex; align-items: center; gap: 9px; }
+.more { display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border: 1px solid #fff; background: none; text-decoration: none; cursor: pointer; font-weight: 700; }
+.more:hover { background: #fff; color: var(--bg); }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shots figure { position: relative; margin: 0; container-type: inline-size; }
+.shots img { display: block; }
+.shots figcaption { position: absolute; inset: auto 0 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3cqw 5cqw; background: var(--f); color: #fff; line-height: 1.25; }
+.shots b { font-weight: 900; font-size: max(17px, 10.5cqw); }
+.shots span { font-weight: 700; font-size: max(12px, 5.4cqw); }
+
+/* トップの画面が、そのまま詳細の画面へ広がる。対応していないブラウザでは、普通に切り替わる */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(screen) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+}
