@@ -147,6 +147,10 @@ html:not(.motion) :is( .win, .think, .caret-in) { display: none; }
   .motion .shelf li { width: 38px; height: 38px; }
   .motion .shelf li::before { border-radius: 9px; }
 }
+/* スマホの指の操作だけ、決まった場面で止める。1回なぞって進むのは1場面まで */
+.snap { scroll-snap-type: y mandatory; }
+.snap .track { position: relative; }
+.stop { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
 @media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
   .motion .content { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 48px; }
   .motion .visual { order: -1; }

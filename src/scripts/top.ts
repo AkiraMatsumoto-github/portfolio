@@ -19,7 +19,11 @@ const slots = $$('.shelf li');
 const LIST = { in: 0.08, ready: 0.75, hold: 0.95, out: 1.3 };
 const HERO = 1.85;
 const YEAR = 1.6;
-const WORK = { tech: 0.15, product: 0.6, read: 0.75, leave: 1.0, end: 1.3 };
+const WORK = { tech: 0.15, drawn: 0.58, product: 0.6, read: 0.83, leave: 1.0, end: 1.3 };
+/** 最後の作品のあと、年表が並び終わって見えている所 */
+const LINED = { at: 0.8, leave: 0.95, end: 1.27 };
+/** スマホで指の操作をするとき。step = 止まる場所どうしの間隔（画面の高さ1つ分が1）、lag = 指を離したあと動きが追いつくまでの秒数 */
+const TOUCH = { step: 0.7, lag: 1.2 };
 
 /** 変形の影響を受けない、stage の中での中心の位置 */
 function center(el: HTMLElement) {
@@ -35,9 +39,11 @@ function center(el: HTMLElement) {
 const motionOk = '(min-height: 500px) and (prefers-reduced-motion: no-preference)';
 const mm = gsap.matchMedia();
 
-mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) and ${motionOk}` }, (ctx) => {
+mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) and ${motionOk}`, touch: `(max-width: 767px) and (pointer: coarse) and ${motionOk}` }, (ctx) => {
   const mob = !!ctx.conditions?.mob;
+  const touch = !!ctx.conditions?.touch;
   root.classList.add('motion');
+  root.classList.toggle('snap', touch);
   const W = () => stage.clientWidth;
   // スマホはアドレスバーの出入りで高さが変わる。中身は低いほう（H）に合わせて置き、画面の外へ出す距離は高いほう（FAR）で測る
   const H = () => hero.clientHeight;
@@ -108,39 +114,67 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   const works = $$('.work');
   const starts = works.map((_, i) => HERO + i * WORK.end);
   const total = starts[starts.length - 1] + YEAR;
-  track.style.height = `${(total + 1) * 100}vh`;
+  // スマホで指を離したときに止まる場面。止めるのはブラウザ（top.css の scroll-snap）。
+  // next は、止まったあと次の動きが始まる時刻。その間は何も動かないので、スクロールさせずに飛ばす
+  const end = starts[starts.length - 1];
+  const rests = [
+    { at: 0, next: LIST.in },
+    { at: LIST.hold, next: LIST.out },
+    ...starts.slice(0, -1).flatMap((b) => [{ at: b + WORK.drawn, next: b + WORK.product }, { at: b + WORK.read, next: b + WORK.leave }]),
+    { at: end + LINED.at, next: end + LINED.leave },
+    { at: end + LINED.end, next: total },
+  ];
+  // スクロール量と時刻の対応。スマホだけ、止まる場面の間隔をそろえる
+  const knots = touch ? rests.flatMap(({ at, next }, i) => [[i * TOUCH.step, at], [i * TOUCH.step + 0.02, next]]).slice(0, -1) : [[0, 0], [total, total]];
+  const convert = (v: number, a: 0 | 1, b: 0 | 1) => {
+    const k = Math.max(1, knots.findIndex((n) => n[a] >= v)) || 1;
+    const [p, q] = v >= knots[knots.length - 1][a] ? knots.slice(-2) : [knots[k - 1], knots[k]];
+    return p[b] + (q[b] - p[b]) * gsap.utils.clamp(0, 1, (v - p[a]) / (q[a] - p[a]));
+  };
+  const timeAt = (scroll: number) => convert(scroll, 0, 1);
+  const scrollAt = (time: number) => convert(time, 1, 0);
+  const length = knots[knots.length - 1][0];
+  track.style.height = `${(length + 1) * 100}vh`;
+  const stops = touch ? rests.map((_, i) => {
+    const el = document.createElement('i');
+    el.className = 'stop';
+    el.style.top = `${i * TOUCH.step * 100}vh`;
+    return el;
+  }) : [];
+  track.append(...stops);
 
   // 中身は前の作品を手前に置く。棚へ向かう画面が、次の作品の絵に隠れない
   works.forEach((w, i) => {
     gsap.set($('.bg', w), { zIndex: 1 + i, yPercent: 100 });
-    gsap.set($('.content', w), { zIndex: 40 - i, y: () => FAR() });
+    gsap.set($('.content', w), { zIndex: 40 - i });
   });
 
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: track,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: 0.5,
-      invalidateOnRefresh: true,
-      onUpdate: (s) => {
-        // 冒頭の途中でスクロールされたら、すぐ完成形にする
-        if (s.progress > 0.004 && intro.isActive()) gsap.to(intro, { progress: 1, duration: 0.25, overwrite: true });
-        // 詳細ページから途中の場面へ来たとき（冒頭が始まる前）は、最初から完成形にする
-        else if (s.progress > 0.004 && intro.progress() === 0) intro.progress(1, true);
-        const at = s.progress * total;
-        works.forEach((w, i) => {
-          w.classList.toggle('on', at >= starts[i] && (i === works.length - 1 || at < starts[i] + WORK.leave));
-          w.classList.toggle('near', at >= starts[i] - 0.6 && at < starts[i] + WORK.end + 0.2);
-        });
-        const listed = at > LIST.ready && at < LIST.out;
-        overview.classList.toggle('on', listed);
-        shelf.classList.toggle('listed', listed);
-        shelf.classList.toggle('ready', at > HERO);
-        shelf.classList.toggle('placed', at > starts[works.length - 1]);
-      },
+  const range = {
+    trigger: track,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (s: ScrollTrigger) => {
+      // 冒頭の途中でスクロールされたら、すぐ完成形にする
+      if (s.progress > 0.004 && intro.isActive()) gsap.to(intro, { progress: 1, duration: 0.25, overwrite: true });
+      // 詳細ページから途中の場面へ来たとき（冒頭が始まる前）は、最初から完成形にする
+      else if (s.progress > 0.004 && intro.progress() === 0) intro.progress(1, true);
+      const at = timeAt(s.progress * length);
+      if (touch) gsap.to(tl, { time: at, duration: TOUCH.lag, ease: 'power2.out', overwrite: true });
+      works.forEach((w, i) => {
+        w.classList.toggle('on', at >= starts[i] && (i === works.length - 1 || at < starts[i] + WORK.leave));
+        w.classList.toggle('near', at >= starts[i] - 0.6 && at < starts[i] + WORK.end + 0.2);
+      });
+      const listed = at > LIST.ready && at < LIST.out;
+      overview.classList.toggle('on', listed);
+      shelf.classList.toggle('listed', listed);
+      shelf.classList.toggle('ready', at > HERO);
+      shelf.classList.toggle('placed', at > starts[works.length - 1]);
     },
+  };
+  const tl: gsap.core.Timeline = gsap.timeline({
+    defaults: { ease: 'none' },
+    paused: touch,
+    scrollTrigger: touch ? undefined : { ...range, scrub: 0.5, invalidateOnRefresh: true },
   });
   tl.set({}, {}, total);
 
@@ -171,12 +205,13 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
 
   const enter = (w: HTMLElement, at: number, dur: number) => {
     tl.to($('.bg', w), { yPercent: 0, duration: dur, ease: 'power2.inOut' }, at);
-    tl.to($('.content', w), { y: 0, duration: dur, ease: 'power2.inOut' }, at);
+    // 待つ位置もここで決める。Safariは見た目の設定より先に動くことがあり、読み込み後に測り直す必要がある
+    tl.fromTo($('.content', w), { y: () => FAR() }, { y: 0, duration: dur, ease: 'power2.inOut', immediateRender: true }, at);
   };
   enter(works[0], HERO - 0.5, 0.5);
 
   // 待っているあいだの小さな揺れ。見えている作品だけ動かす
-  const pos = (p: number) => () => track.offsetTop + p * (track.offsetHeight - FAR()) / total;
+  const pos = (p: number) => () => track.offsetTop + scrollAt(p) * (track.offsetHeight - FAR()) / length;
   const idle = (from: number, to: number, tweens: gsap.core.Tween[]) => {
     tweens.forEach((t) => t.pause());
     ScrollTrigger.create({ start: pos(from), end: pos(to), onToggle: (s) => tweens.forEach((t) => {
@@ -486,9 +521,21 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   tl.to([$('.title', last), $('.year', last)], { y: () => -FAR(), duration: 0.3, ease: 'power2.inOut' }, up);
   tl.fromTo($('.end', last), { y: () => FAR() }, { y: 0, duration: 0.3, ease: 'power2.inOut' }, up);
 
+  // スマホは止まる場面の間隔をそろえるため、スクロールと動きを自前でつなぐ
+  if (touch) {
+    const settle = (s: ScrollTrigger) => { gsap.killTweensOf(tl); tl.time(timeAt(s.progress * length)); };
+    // 画面の大きさが変わったら、GSAPの invalidateOnRefresh と同じ手順で、測り直してはじめの状態を当て直す
+    const measure = () => {
+      gsap.killTweensOf(tl);
+      tl.revert({ kill: false } as never).invalidate();
+      tl.getChildren(true, true, false).forEach((t) => t.vars.immediateRender && t.render(0, true, true));
+    };
+    ScrollTrigger.create({ ...range, onRefreshInit: measure, onRefresh: settle });
+  }
+
   // ---------- 操作 ----------
   const to = (p: number) => window.scrollTo({ top: pos(p)(), behavior: 'smooth' });
-  const jump = (i: number) => to(starts[i] + WORK.read + 0.08);
+  const jump = (i: number) => to(starts[i] + WORK.read);
   const off = new AbortController();
   const on = (el: Element, type: string, fn: (e: Event) => void) => el.addEventListener(type, fn, { signal: off.signal });
   slots.forEach((s, i) => on($('button', s), 'click', () => {
@@ -497,10 +544,10 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   }));
   const focusTo = (el: Element, p: number) => on(el, 'focus', () => el.matches(':focus-visible') && to(p));
   $$<HTMLAnchorElement>('.year a', last).forEach((a) => {
-    focusTo(a, T + 0.8);
+    focusTo(a, T + LINED.at);
     on($('.spot', a.parentElement!), 'click', () => { location.href = a.href; });
   });
-  focusTo($('.end .more', last), total);
+  focusTo($('.end .more', last), T + LINED.end);
   works.slice(0, slots.length).forEach((w, i) => on($('.more', w), 'focus', (e) => (e.target as HTMLElement).matches(':focus-visible') && jump(i)));
   on($('.hint'), 'click', (e) => { e.preventDefault(); to(LIST.hold); });
   $$('a', overview).forEach((a, i) => {
@@ -513,8 +560,11 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
   // 詳細ページから「/#作品」「/#products」で来たときは、その場面から始める
   const from = location.hash.slice(1);
   const k = slots.findIndex((x) => x.dataset.slug === from);
-  const goal = from === 'products' ? LIST.hold : k >= 0 ? starts[k] + WORK.read + 0.08 : 0;
-  if (goal) requestAnimationFrame(() => window.scrollTo({ top: pos(goal)(), behavior: 'instant' }));
+  const goal = from === 'products' ? LIST.hold : k >= 0 ? starts[k] + WORK.read : 0;
+  if (goal) requestAnimationFrame(() => {
+    window.scrollTo({ top: pos(goal)(), behavior: 'instant' });
+    if (touch) tl.time(goal); // 途中の場面を早送りで見せない
+  });
   const relayout = () => { if (!intro.isActive()) place(); };
   ScrollTrigger.addEventListener('refreshInit', relayout);
 
@@ -522,9 +572,10 @@ mm.add({ desk: `(min-width: 768px) and ${motionOk}`, mob: `(max-width: 767px) an
     off.abort();
     ScrollTrigger.removeEventListener('refreshInit', relayout);
     clones.forEach((c) => c.remove());
+    stops.forEach((el) => el.remove());
     techs.forEach((l) => l.removeAttribute('style'));
     works.forEach((w) => w.classList.remove('on'));
     track.style.height = '';
-    root.classList.remove('motion');
+    root.classList.remove('motion', 'snap');
   };
 });
