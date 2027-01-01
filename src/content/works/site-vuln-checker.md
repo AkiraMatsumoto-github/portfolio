@@ -1,7 +1,7 @@
 ---
 description: 米政府機関などの最新の脆弱性データで、Webサイトを簡易チェックするChrome拡張
 links:
-  - { name: コード, url: 'https://github.com/AkiraMatsumoto-github/site-vuln-checker' }
+  - { name: Chromeウェブストア, url: 'https://chromewebstore.google.com/detail/%E3%82%B5%E3%82%A4%E3%83%88%E8%84%86%E5%BC%B1%E6%80%A7%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC/mhplofnmngdfnfjldckhmedemmfndami' }
 image: svc
 intro: 試したかったこと
 built: 開いているWordPressサイトの部品とバージョンを推定し、公開されている脆弱性の情報と照らして、直したほうがよいものを示すChrome拡張です。
@@ -16,10 +16,8 @@ points:
     text: 見ているページのまま、危険度を5段階で示します。URLを入力する必要はありません。
   - title: 脆弱性のデータを、毎日更新する。
     text: アメリカの政府機関（NIST、CISA）などが公開するデータを集め、増えた分や変わった分を取り込みます。
-  - title: 見ているサイトのURLを、外へ送らない。
+  - title: データの外部送信は一切なし。
     text: 照らし合わせは、パソコンの中で行います。
-  - title: 分からないものを「安全」と言わない。
-    text: バージョンが分からないときは「不明」と出します。
 flow:
   - { name: 収集, text: 脆弱性のデータを毎日集める }
   - { name: 整理, text: 影響するバージョンを読み取る }
